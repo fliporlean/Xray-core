@@ -1,0 +1,35 @@
+name: build-mac-xray
+
+# Build a standalone xray binary for macOS (Apple Silicon) from this fork,
+# so it includes finalmask / masque. Trigger manually from the Actions tab
+# or with: gh workflow run mac-xray.yml -R fliporlean/Xray-core
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod   # uses the 1.27 from this repo's go.mod
+          cache: true
+
+      - name: Build xray for darwin/arm64
+        env:
+          CGO_ENABLED: "0"
+          GOOS: darwin
+          GOARCH: arm64
+        run: |
+          go build -trimpath -ldflags="-s -w" -o xray ./main
+          ./xray version || true   # cross-built, won't run on linux; ignore
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: xray-darwin-arm64
+          path: xray
+          if-no-files-found: error
