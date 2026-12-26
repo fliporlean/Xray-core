@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package xray.proxy.openvpn;
+option csharp_namespace = "Xray.Proxy.Openvpn";
+option go_package = "github.com/xtls/xray-core/proxy/openvpn";
+option java_package = "com.xray.proxy.openvpn";
+option java_multiple_files = true;
+
+// ClientConfig is the outbound configuration for the "ov" (OpenVPN) protocol.
+// It mirrors the structured schema served by the backend, and also accepts a
+// raw .ovpn profile as an alternative to the structured fields.
+message ClientConfig {
+  Server server = 1;
+  Auth auth = 2;
+  Crypto crypto = 3;
+  Certificates certificates = 4;
+  Advanced advanced = 5;
+
+  // Raw .ovpn profile (alternative to the structured fields above).
+  string ovpn = 6;
+  // Base64-encoded raw .ovpn profile.
+  string ovpn_base64 = 7;
+}
+
+message Server {
+  string address = 1;
+  // "tcp" or "udp".
+  string network = 2;
+  uint32 port = 3;
+}
+
+message Auth {
+  string username = 1;
+  string password = 2;
+}
+
+message Crypto {
+  // Control-channel HMAC digest, e.g. "SHA256".
+  string auth_hash = 1;
+  // Negotiated data ciphers, e.g. ["AES-256-GCM","AES-128-GCM","CHACHA20-POLY1305"].
+  repeated string data_ciphers = 2;
+  // Fallback data cipher when the peer does not negotiate.
+  string cipher = 3;
+}
+
+message Certificates {
+  string ca = 1;
+  string cert = 2;
+  string key = 3;
+  string tls_crypt = 4;
+  string tls_auth = 5;
+  string tls_crypt_v2 = 6;
+  ClientProof client_proof = 7;
+  // "", "0" or "1".
+  string key_direction = 8;
+  // Base64 PKCS#12 blob, an alternative bundle for ca/cert/key.
+  string pkcs12 = 9;
+  string pkcs12_password = 10;
+}
+
+// ClientProof carries the custom per-client proof key (Torob "UV_CORE_PROOF").
+message ClientProof {
+  string key_id = 1;
+  // Base64 of the 32-byte secret.
+  string key = 2;
+}
+
+message Advanced {
+  // Only "tun" is supported.
+  string dev = 1;
+  uint32 mtu = 2;
+  bool nobind = 3;
+  // "server" to require the server certificate's TLS usage.
+  string remote_cert_tls = 4;
+  string remote_cert_eku = 5;
+}
