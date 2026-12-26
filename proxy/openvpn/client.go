@@ -205,6 +205,7 @@ func buildClientOptions(config *ClientConfig, dialer internet.Dialer) (singovpn.
 
 	opt.Mode = singovpn.ModeTLS
 	opt.Transport = singovpn.ClientTransportOptions{
+		Protocol: network, // global transport protocol; sing resolves this first (empty => "unsupported openvpn protocol")
 		Remotes: []singovpn.Remote{{
 			Host:     srv.GetAddress(),
 			Port:     uint16(srv.GetPort()),
